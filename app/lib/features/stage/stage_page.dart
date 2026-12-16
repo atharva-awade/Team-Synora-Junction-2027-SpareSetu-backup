@@ -50,15 +50,16 @@ class DarkPanel extends StatelessWidget {
         duration: dMid,
         padding: padding,
         decoration: BoxDecoration(
-          color: C.night2,
+          color: C.surface,
           borderRadius: BorderRadius.circular(rBig),
-          border: Border.all(color: border ?? C.nightLine, width: 1.2),
+          border: Border.all(color: border ?? C.line, width: 1),
+          boxShadow: kShadow,
         ),
         child: child,
       );
 }
 
-TextStyle _lab() => T.label.copyWith(color: C.mist);
+TextStyle _lab() => T.label.copyWith(color: C.steel);
 
 class KpiStrip extends ConsumerWidget {
   const KpiStrip({super.key});
@@ -76,10 +77,10 @@ class KpiStrip extends ConsumerWidget {
           ]),
         );
     return Row(mainAxisSize: MainAxisSize.min, children: [
-      kpi('LINES RUNNING', Text('${s.halted ? 2 : 3} / 3', style: T.mono(20, color: s.halted ? C.orange : C.surface))),
-      kpi('RESCUES', Rolling(s.history.length.toDouble(), (v) => v.round().toString(), T.mono(20, color: C.surface))),
+      kpi('LINES RUNNING', Text('${s.halted ? 2 : 3} / 3', style: T.mono(20, color: s.halted ? C.orange : C.graphite))),
+      kpi('RESCUES', Rolling(s.history.length.toDouble(), (v) => v.round().toString(), T.mono(20, color: C.graphite))),
       kpi('RUPEES SAVED', Rolling(saved, (v) => rupees(v), T.mono(20, color: C.green))),
-      kpi('MEDIAN RESCUE', Text('$median min', style: T.mono(20, color: C.surface))),
+      kpi('MEDIAN RESCUE', Text('$median min', style: T.mono(20, color: C.graphite))),
     ]);
   }
 }
@@ -105,13 +106,14 @@ class LadderStrip extends ConsumerWidget {
             duration: dMid,
             padding: const EdgeInsets.symmetric(vertical: 7),
             decoration: BoxDecoration(
-              color: done ? C.green.withOpacity(0.18) : (i == active ? C.yellow : C.night),
-              borderRadius: BorderRadius.circular(rSmall),
-              border: Border.all(color: done ? C.green : (i == active ? C.yellow : C.nightLine)),
+              color: done ? C.greenSoft : (i == active ? C.yellow : C.surface),
+              borderRadius: BorderRadius.circular(99),
+              border: Border.all(color: done ? C.green.withOpacity(0.4) : (i == active ? C.yellow : C.line)),
+              boxShadow: i == active ? [BoxShadow(color: C.yellow.withOpacity(0.45), blurRadius: 16, spreadRadius: -2, offset: const Offset(0, 4))] : null,
             ),
             child: Center(
               child: Text(Rung.values[i].title.toUpperCase(),
-                  style: T.label.copyWith(fontSize: 9, color: done ? C.green : (i == active ? C.graphite : C.mist))),
+                  style: T.label.copyWith(fontSize: 9, color: done ? C.green : (i == active ? C.graphite : C.steel))),
             ),
           ),
         ),
@@ -135,9 +137,9 @@ class CaptionBar extends ConsumerWidget {
               margin: const EdgeInsets.only(bottom: 14),
               padding: const EdgeInsets.symmetric(horizontal: 22, vertical: 12),
               decoration: BoxDecoration(
-                color: Colors.black.withOpacity(0.82),
-                borderRadius: BorderRadius.circular(rBig),
-                border: Border.all(color: C.yellow, width: 1.5),
+                color: C.graphite,
+                borderRadius: BorderRadius.circular(99),
+                boxShadow: kShadowLift,
               ),
               child: Text(s.caption, style: T.h2.copyWith(color: C.surface), textAlign: TextAlign.center),
             ).animate().fadeIn(duration: 200.ms).slideY(begin: 0.3, end: 0, duration: 260.ms)
@@ -167,15 +169,15 @@ class StopSwitch extends ConsumerWidget {
         height: 44,
         padding: const EdgeInsets.symmetric(horizontal: 14),
         decoration: BoxDecoration(
-          color: live ? C.red : C.night2,
-          borderRadius: BorderRadius.circular(rSmall),
-          border: Border.all(color: live ? Colors.white : C.nightLine, width: 1.6),
+          color: live ? C.red : C.chip,
+          borderRadius: BorderRadius.circular(99),
+          boxShadow: live ? [BoxShadow(color: C.red.withOpacity(0.35), blurRadius: 16, spreadRadius: -4, offset: const Offset(0, 8))] : null,
         ),
         child: Row(mainAxisSize: MainAxisSize.min, children: [
-          Icon(Icons.power_settings_new, color: live ? Colors.white : C.mist, size: 18),
+          Icon(Icons.power_settings_new, color: live ? Colors.white : C.steel, size: 18),
           const SizedBox(width: 6),
           Text(live ? 'STOP LINE C2' : 'LINE STOPPED',
-              style: T.label.copyWith(color: live ? Colors.white : C.mist, fontSize: 12)),
+              style: T.label.copyWith(color: live ? Colors.white : C.steel, fontSize: 11)),
         ]),
       ),
     );
@@ -195,15 +197,15 @@ class AutopilotButton extends ConsumerWidget {
         height: 44,
         padding: const EdgeInsets.symmetric(horizontal: 16),
         decoration: BoxDecoration(
-          color: C.yellow,
-          borderRadius: BorderRadius.circular(rSmall),
-          border: Border.all(color: C.graphite, width: 2),
+          color: C.graphite,
+          borderRadius: BorderRadius.circular(99),
+          boxShadow: [BoxShadow(color: C.graphite.withOpacity(0.28), blurRadius: 18, spreadRadius: -4, offset: const Offset(0, 8))],
         ),
         child: Row(mainAxisSize: MainAxisSize.min, children: [
-          Icon(s.autopilot && s.phase != Phase.delivered ? Icons.stop : Icons.play_arrow, color: C.graphite, size: 20),
+          Icon(s.autopilot && s.phase != Phase.delivered ? Icons.stop : Icons.play_arrow, color: C.yellow, size: 20),
           const SizedBox(width: 6),
           Text(s.autopilot && s.phase != Phase.delivered ? 'STOP DEMO' : 'AUTOPILOT DEMO',
-              style: T.label.copyWith(color: C.graphite, fontSize: 12)),
+              style: T.label.copyWith(color: Colors.white, fontSize: 11)),
         ]),
       ),
     );
@@ -224,13 +226,13 @@ class Board extends ConsumerWidget {
     final route = tracking && w != null ? routeFor(w.ranked.dealer.pos, plantPos) : null;
     return Column(crossAxisAlignment: CrossAxisAlignment.stretch, mainAxisSize: MainAxisSize.min, children: [
       DarkPanel(
-        border: s.halted ? C.red : C.nightLine,
+        border: s.halted ? C.red.withOpacity(0.5) : C.line,
         child: Row(crossAxisAlignment: CrossAxisAlignment.end, children: [
           Expanded(
             child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
               Text('DOWNTIME METER', style: _lab()),
               const SizedBox(height: 2),
-              Text(rupees(s.cost), style: T.mono(38, color: s.halted ? C.red : C.surface))
+              Text(rupees(s.cost), style: T.mono(38, color: s.halted ? C.red : C.graphite))
                   .animate(target: s.halted ? 1 : 0, onPlay: (c) => c.repeat(reverse: true))
                   .tint(color: C.red.withOpacity(0.0), end: 0),
               Text(
@@ -239,7 +241,7 @@ class Board extends ConsumerWidget {
                     : s.phase == Phase.delivered
                         ? 'Line back up after ${clock(s.downtime)}'
                         : 'All lines running',
-                style: T.small.copyWith(color: C.mist),
+                style: T.small,
               ),
             ]),
           ),
@@ -302,12 +304,12 @@ class Phone extends StatelessWidget {
         Container(
           width: width, height: height,
           decoration: BoxDecoration(
-            border: Border.all(color: const Color(0xFF3A444C), width: 7),
-            borderRadius: BorderRadius.circular(30),
-            boxShadow: [BoxShadow(color: Colors.black.withOpacity(0.5), blurRadius: 30, offset: const Offset(0, 14))],
+            border: Border.all(color: const Color(0xFF1B1E23), width: 8),
+            borderRadius: BorderRadius.circular(38),
+            boxShadow: kShadowLift,
           ),
           child: ClipRRect(
-            borderRadius: BorderRadius.circular(23),
+            borderRadius: BorderRadius.circular(30),
             child: MediaQuery(
               data: MediaQuery.of(context).copyWith(size: Size(width, height)),
               child: Navigator(onGenerateRoute: (_) => MaterialPageRoute(builder: (_) => Scaffold(body: child))),
@@ -317,20 +319,44 @@ class Phone extends StatelessWidget {
       ]);
 }
 
-class _GridPainter extends CustomPainter {
+/// Soft paper canvas with a warm amber glow and a cool tint.
+class PaperBg extends StatelessWidget {
+  const PaperBg({super.key});
   @override
-  void paint(Canvas canvas, Size size) {
-    final p = Paint()..color = Colors.white.withOpacity(0.035)..strokeWidth = 1;
-    for (double x = 0; x < size.width; x += 40) {
-      canvas.drawLine(Offset(x, 0), Offset(x, size.height), p);
-    }
-    for (double y = 0; y < size.height; y += 40) {
-      canvas.drawLine(Offset(0, y), Offset(size.width, y), p);
-    }
-  }
+  Widget build(BuildContext context) => const DecoratedBox(
+        decoration: BoxDecoration(
+          gradient: RadialGradient(
+            center: Alignment(-0.9, -1.0),
+            radius: 1.3,
+            colors: [Color(0xFFFFF1CC), Color(0x00F5F4F0)],
+          ),
+        ),
+        child: DecoratedBox(
+          decoration: BoxDecoration(
+            gradient: RadialGradient(
+              center: Alignment(1.0, 1.0),
+              radius: 1.1,
+              colors: [Color(0xFFE3ECFF), Color(0x00F5F4F0)],
+            ),
+          ),
+        ),
+      );
+}
 
+/// App mark: amber tile with a bridge (setu) glyph.
+class Logo extends StatelessWidget {
+  final double size;
+  const Logo({super.key, this.size = 42});
   @override
-  bool shouldRepaint(covariant CustomPainter old) => false;
+  Widget build(BuildContext context) => Container(
+        width: size, height: size,
+        decoration: BoxDecoration(
+          borderRadius: BorderRadius.circular(size * 0.3),
+          gradient: const LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight, colors: [Color(0xFFFFCB45), C.yellow]),
+          boxShadow: [BoxShadow(color: C.yellow.withOpacity(0.5), blurRadius: 16, spreadRadius: -4, offset: const Offset(0, 8))],
+        ),
+        child: Icon(Icons.hub_rounded, color: C.graphite, size: size * 0.56),
+      );
 }
 
 class StagePage extends ConsumerWidget {
@@ -340,22 +366,23 @@ class StagePage extends ConsumerWidget {
     final s = ref.watch(rescueProvider);
     final c = ref.read(rescueProvider.notifier);
     return Scaffold(
-      backgroundColor: C.night,
+      backgroundColor: C.concrete,
       body: Stack(children: [
-        Positioned.fill(child: CustomPaint(painter: _GridPainter())),
+        const Positioned.fill(child: PaperBg()),
+        if (s.halted)
+          const Positioned(left: 0, right: 0, top: 0, child: HazardStripe(height: 6)),
         SafeArea(
           child: Column(children: [
-            if (s.halted) const HazardStripe(height: 8),
             Padding(
               padding: const EdgeInsets.fromLTRB(24, 12, 24, 12),
               child: LayoutBuilder(builder: (context, b) {
                 final wide = b.maxWidth > 1180;
                 return Row(children: [
-                  Container(width: 8, height: 38, color: C.yellow),
+                  const Logo(),
                   const SizedBox(width: 12),
                   Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                    Text('SpareSetu', style: T.h1.copyWith(color: C.surface)),
-                    Text('No line stops for want of a part', style: T.small.copyWith(color: C.mist)),
+                    Text('SpareSetu', style: T.h1),
+                    Text('No line stops for want of a part', style: T.small),
                   ]),
                   const Spacer(),
                   if (wide) const KpiStrip(),
@@ -371,14 +398,14 @@ class StagePage extends ConsumerWidget {
                       padding: const EdgeInsets.symmetric(horizontal: 14),
                       alignment: Alignment.center,
                       decoration: BoxDecoration(
-                          borderRadius: BorderRadius.circular(rSmall), border: Border.all(color: C.nightLine, width: 1.4)),
-                      child: Text('RESET', style: T.label.copyWith(color: C.mist, fontSize: 12)),
+                          color: C.surface, borderRadius: BorderRadius.circular(99), border: Border.all(color: C.line)),
+                      child: Text('RESET', style: T.label.copyWith(color: C.steel, fontSize: 11)),
                     ),
                   ),
                 ]);
               }),
             ),
-            Container(height: 1, color: C.nightLine),
+            Container(height: 1, color: C.line),
             Expanded(
               child: LayoutBuilder(builder: (context, box) {
                 final h = max(520.0, box.maxHeight - 90);
@@ -441,16 +468,16 @@ class _MobileShellState extends ConsumerState<MobileShell> {
   Widget build(BuildContext context) {
     final s = ref.watch(rescueProvider);
     return Scaffold(
-      backgroundColor: C.night,
+      backgroundColor: C.concrete,
       body: SafeArea(
         child: Column(children: [
           if (s.halted) const HazardStripe(height: 6),
           Padding(
             padding: const EdgeInsets.fromLTRB(12, 8, 12, 8),
             child: Row(children: [
-              Container(width: 6, height: 26, color: C.yellow),
-              const SizedBox(width: 8),
-              Text('SpareSetu', style: T.h2.copyWith(color: C.surface)),
+              const Logo(size: 30),
+              const SizedBox(width: 10),
+              Text('SpareSetu', style: T.h2),
               const Spacer(),
               for (final e in [(0, 'Plant'), (1, 'Dealer'), (2, 'Live')])
                 Padding(
@@ -463,12 +490,12 @@ class _MobileShellState extends ConsumerState<MobileShell> {
                       padding: const EdgeInsets.symmetric(horizontal: 14),
                       alignment: Alignment.center,
                       decoration: BoxDecoration(
-                        color: tab == e.$1 ? C.yellow : Colors.transparent,
-                        borderRadius: BorderRadius.circular(rSmall),
-                        border: Border.all(color: tab == e.$1 ? C.yellow : C.nightLine),
+                        color: tab == e.$1 ? C.graphite : C.surface,
+                        borderRadius: BorderRadius.circular(99),
+                        border: Border.all(color: tab == e.$1 ? C.graphite : C.line),
                       ),
                       child: Text(e.$2.toUpperCase(),
-                          style: T.label.copyWith(color: tab == e.$1 ? C.graphite : C.mist, fontSize: 11)),
+                          style: T.label.copyWith(color: tab == e.$1 ? Colors.white : C.steel, fontSize: 10)),
                     ),
                   ),
                 ),

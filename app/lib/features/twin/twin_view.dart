@@ -275,8 +275,20 @@ class _TwinPainter extends CustomPainter {
 
   @override
   void paint(Canvas canvas, Size size) {
-    canvas.drawRect(Rect.fromLTWH(0, size.height * 0.78, size.width, size.height * 0.22),
-        Paint()..color = const Color(0xFFDADCD7));
+    canvas.drawRect(
+        Offset.zero & size,
+        Paint()
+          ..shader = const LinearGradient(
+            begin: Alignment.topCenter,
+            end: Alignment.bottomCenter,
+            colors: [Color(0xFFFFFFFF), Color(0xFFEFEDE7)],
+          ).createShader(Offset.zero & size));
+    // Soft floor pool under the machine.
+    canvas.drawOval(
+        Rect.fromCenter(center: Offset(size.width / 2, size.height * 0.80), width: size.width * 0.95, height: size.height * 0.30),
+        Paint()
+          ..shader = const RadialGradient(colors: [Color(0x22101828), Color(0x00101828)])
+              .createShader(Rect.fromCenter(center: Offset(size.width / 2, size.height * 0.80), width: size.width * 0.95, height: size.height * 0.30)));
     for (final p in faces) {
       final isSel = selected != null && p.partId == selected;
       final isHov = hovered != null && p.partId == hovered;

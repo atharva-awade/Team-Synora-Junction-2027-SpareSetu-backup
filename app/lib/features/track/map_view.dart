@@ -86,7 +86,7 @@ class MapView extends StatelessWidget {
       borderRadius: BorderRadius.circular(rBig),
       child: Container(
         height: height,
-        color: const Color(0xFFE3E5E0),
+        color: const Color(0xFFE8EDEE),
         child: pitched
             ? Transform(
                 alignment: Alignment.bottomCenter,
@@ -119,7 +119,7 @@ class _MapPainter extends CustomPainter {
       ..style = PaintingStyle.stroke
       ..strokeCap = StrokeCap.round;
     final minor = Paint()
-      ..color = const Color(0xFFF4F5F2)
+      ..color = const Color(0xFFF7F8F8)
       ..strokeWidth = 3
       ..style = PaintingStyle.stroke;
     Offset o(double lat, double lng) => toXY(LatLng(lat, lng), size, cam);
@@ -131,6 +131,13 @@ class _MapPainter extends CustomPainter {
       canvas.drawPath(path, p);
     }
 
+    // Soft parks and lakes for a real-city feel (stylised).
+    void blob(Offset c, double r, Color col) =>
+        canvas.drawOval(Rect.fromCenter(center: c, width: r * 2, height: r * 1.3), Paint()..color = col);
+    blob(o(21.126, 79.045), 34, const Color(0xFFD7E9D6));
+    blob(o(21.12, 79.02), 46, const Color(0xFFCFE3F1));
+    blob(o(21.04, 79.10), 40, const Color(0xFFD7E9D6));
+    blob(o(21.19, 79.13), 30, const Color(0xFFCFE3F1));
     poly([o(20.80, 79.03), o(21.00, 79.01), o(21.10, 79.05), o(21.30, 79.09)], road); // NH44
     poly([o(21.30, 78.90), o(21.14, 79.02), o(21.08, 79.07), o(20.90, 79.16)], road); // Wardha Rd
     poly([o(21.10, 78.80), o(21.105, 78.99), o(21.15, 79.03), o(21.17, 79.30)], road);

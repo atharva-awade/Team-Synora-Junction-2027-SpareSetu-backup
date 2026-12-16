@@ -101,8 +101,12 @@ class HomeScreen extends ConsumerWidget {
               ),
         ]),
       ),
-      Padding(
-        padding: const EdgeInsets.fromLTRB(16, 8, 16, 12),
+      Container(
+        decoration: const BoxDecoration(
+          color: C.concrete,
+          border: Border(top: BorderSide(color: C.line)),
+        ),
+        padding: const EdgeInsets.fromLTRB(16, 10, 16, 12),
         child: halted
             ? ActionRail(label: lx.t('start_rescue'), onTap: goRescue)
             : ActionRail(
